@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>⚡ LCV PROTOSHOP WORK REPORT</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.31/jspdf.plugin.autotable.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="particles"></canvas>
+<div class="bg-image"></div>
+<div class="bg-overlay"></div>
+<div class="bg-grid"></div>
+
+<div class="container">
+
+  <!-- HEADER -->
+  <header>
+    <div class="header-top">
+      <div class="hbadge">LCV PROTOSHOP</div>
+      <div class="hcenter">
+        <div class="bolt-row"><span class="bolt">⚡</span><h1>PROTOSHOP TRACKER</h1><span class="bolt">⚡</span></div>
+        <p class="subtitle">WORKLOAD TRACKER · 8 HRS/DAY · LIFETIME STORAGE</p>
+      </div>
+      <div class="hbadge live-badge"><span class="live-dot"></span>LIVE</div>
+    </div>
+    <div class="header-line"></div>
+    <div class="storage-notice">🔒 Data saved permanently in Google Sheets — opens tomorrow, next year, always shows full history</div>
+  </header>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card"><div class="si">🔧</div><div class="sv" id="totalIssues">—</div><div class="sl">TOTAL ISSUES</div></div>
+    <div class="stat-card"><div class="si">⏱️</div><div class="sv" id="totalHours">—</div><div class="sl">TOTAL HRS WORKED</div></div>
+    <div class="stat-card"><div class="si">📅</div><div class="sv" id="todayHours">—</div><div class="sl">TODAY HRS / 8</div></div>
+    <div class="stat-card"><div class="si">🚗</div><div class="sv" id="totalModels">—</div><div class="sl">ACTIVE MODELS</div></div>
+  </div>
+
+  <!-- FORM + MODEL MANAGER -->
+  <div class="two-col">
+    <section class="panel">
+      <div class="ph"><span>➕</span><h2 class="ptitle">NEW ENTRY</h2></div>
+      <div class="form-grid">
+        <div class="ig"><label>MODEL</label><select id="model"><option value="">Select Model</option></select></div>
+        <div class="ig"><label>ISSUE / TASK</label><input id="issue" placeholder="Describe the task"/></div>
+        <div class="ig"><label>WORKED BY</label><input id="workedBy" placeholder="Technician name"/></div>
+        <div class="ig"><label>DATE</label><input type="date" id="date"/></div>
+        <div class="ig"><label>HOURS WORKED (max 8)</label><input id="hours" type="number" placeholder="e.g. 2.5" min="0.5" max="8" step="0.5"/></div>
+      </div>
+      <button class="btn-submit" onclick="addData()"><span class="bi">⚡ SUBMIT ENTRY</span></button>
+    </section>
+
+    <section class="panel">
+      <div class="ph"><span>🚗</span><h2 class="ptitle">MANAGE MODELS</h2></div>
+      <p class="mdesc">Add new EV models anytime — charts appear instantly.</p>
+      <div class="marow">
+        <input id="newModelInput" placeholder="e.g. IeV5, M202" maxlength="20"/>
+        <button class="btn-add" onclick="addModel()">+ ADD</button>
+      </div>
+      <div id="modelList" class="model-list"></div>
+      <div class="mhint">⚠️ Removing a model hides its chart. Sheet data stays safe.</div>
+    </section>
+  </div>
+
+  <!-- EXPORT -->
+  <section class="panel">
+    <div class="ph"><span>📤</span><h2 class="ptitle">EXPORT DATA</h2></div>
+    <div class="export-row">
+      <div class="ig"><label>FILTER MODEL</label><select id="pdfFilter"><option value="all">All Models</option></select></div>
+      <div class="ig"><label>DATE FROM</label><input type="date" id="dateFrom"/></div>
+      <div class="ig"><label>DATE TO</label><input type="date" id="dateTo"/></div>
+      <button class="btn-export bpdf" onclick="exportPDF()">📄 PDF</button>
+      <button class="btn-export bxls" onclick="exportExcel()">📊 EXCEL</button>
+    </div>
+  </section>
+
+  <!-- CHARTS -->
+  <section class="panel">
+    <div class="ph">
+      <span>📊</span>
+      <h2 class="ptitle">ANALYTICS DASHBOARD — 8 HRS/DAY WORKLOAD</h2>
+      <span class="src-badge">🔗 Google Sheets</span>
+    </div>
+    <p class="chart-legend">Each model shows: <b>LEFT</b> — Issue breakdown (outer) / Worker split (inner) &nbsp;|&nbsp; <b>RIGHT</b> — Hours worked vs remaining of 8hr day</p>
+    <div id="charts" class="charts-grid"></div>
+    <div id="noCharts" class="no-data hidden">No data yet — submit your first entry above!</div>
+  </section>
+
+  <!-- TABLE -->
+  <section class="panel">
+    <div class="ph"><span>📋</span><h2 class="ptitle">RECENT RECORDS</h2><span id="recCount" class="cbadge">0 records</span></div>
+    <div class="table-wrap">
+      <table><thead><tr><th>#</th><th>MODEL</th><th>ISSUE / TASK</th><th>WORKED BY</th><th>DATE</th><th>HOURS</th><th>DAY %</th></tr></thead>
+      <tbody id="tableBody"><tr><td colspan="7" class="ltxt">⚡ Loading lifetime data from Google Sheets...</td></tr></tbody>
+      </table>
+    </div>
+  </section>
+
+</div>
+
+<!-- POPUPS -->
+<div id="popup" class="popup hidden">
+  <div class="pbox sbox">
+    <div class="prings"><div></div><div></div><div></div></div>
+    <div class="picon">⚡</div>
+    <h2>Saved!</h2>
+    <p>Entry permanently recorded in Google Sheets.<br>This data will be here forever.</p>
+    <button onclick="closePopup()">CONTINUE</button>
+  </div>
+</div>
+<div id="errorPopup" class="popup hidden">
+  <div class="pbox ebox">
+    <div class="picon">⚠️</div>
+    <h2>Error</h2>
+    <p id="errorMsg">Something went wrong.</p>
+    <button onclick="closeError()">CLOSE</button>
+  </div>
+</div>
+<div id="loader" class="loader hidden">
+  <div class="lwrap"><div class="lring"></div><div class="ltxt2">SYNCING...</div></div>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
